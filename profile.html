@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Profile</title>
+  <link rel="icon" type="image/png" href="download.jpg">
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f8ff; margin: 0; padding: 0; }
+    header { background: #007bff; color: #fff; padding: 15px; text-align: center; }
+    .container {
+      max-width: 600px; margin: 40px auto; background: #fff;
+      padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    h2 { text-align: center; color: #007bff; }
+    .profile-item { margin: 15px 0; font-size: 18px; }
+    a { display: block; text-align: center; margin-top: 20px;
+        padding: 10px; background: #007bff; color: #fff;
+        text-decoration: none; border-radius: 5px; }
+    a:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Profile</h1>
+  </header>
+  <div class="container">
+    <h2>User Information</h2>
+    <div id="profileData">
+      <p>Loading profile...</p>
+    </div>
+    <a href="user.html">⬅ Back to Dashboard</a>
+  </div>
+
+  <script>
+    // 🔹 Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8QPT_QlmgZu5RrK6CoZ4xR0nYkfL2mCY",
+      authDomain: "bus-rental-95efc.firebaseapp.com",
+      databaseURL: "https://bus-rental-95efc-default-rtdb.firebaseio.com",
+      projectId: "bus-rental-95efc",
+      storageBucket: "bus-rental-95efc.firebasestorage.app",
+      messagingSenderId: "619191416104",
+      appId: "1:619191416104:web:ef5ad5e94bba5319ab0c1d",
+      measurementId: "G-JFE1V76DL5"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Simulate logged-in user (replace with real auth later)
+    const currentUserId = "U123";  
+
+    async function loadProfile() {
+      try {
+        let doc = await db.collection("users").doc(currentUserId).get();
+        if (doc.exists) {
+          let data = doc.data();
+          document.getElementById("profileData").innerHTML = `
+            <div class="profile-item"><strong>Name:</strong> ${data.name}</div>
+            <div class="profile-item"><strong>Email:</strong> ${data.email}</div>
+            <div class="profile-item"><strong>Mobile:</strong> ${data.mobile}</div>
+            <div class="profile-item"><strong>Member Since:</strong> ${data.createdAt?.toDate().toLocaleDateString() || "N/A"}</div>
+          `;
+        } else {
+          document.getElementById("profileData").innerHTML = "<p>No profile found.</p>";
+        }
+      } catch (err) {
+        console.error("Error loading profile:", err);
+        document.getElementById("profileData").innerHTML = "<p>Error loading profile.</p>";
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

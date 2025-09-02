@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Booking History</title>
+  <link rel="icon" type="image/png" href="download.jpg">
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f8ff; margin: 0; padding: 0; }
+    header { background: #007bff; color: #fff; padding: 15px; text-align: center; }
+    .container {
+      max-width: 800px; margin: 40px auto; background: #fff;
+      padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    h2 { text-align: center; color: #007bff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+    th { background: #007bff; color: white; }
+    tr:nth-child(even) { background: #f2f2f2; }
+    a { display: block; text-align: center; margin-top: 20px;
+        padding: 10px; background: #007bff; color: #fff;
+        text-decoration: none; border-radius: 5px; }
+    a:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Booking History</h1>
+  </header>
+  <div class="container">
+    <h2>Your Previous Bookings</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Passenger ID</th>
+          <th>Name</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Bus Type</th>
+          <th>Seat</th>
+          <th>Price</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="historyTable">
+        <tr><td colspan="8">Loading...</td></tr>
+      </tbody>
+    </table>
+    <a href="user.html">⬅ Back to Dashboard</a>
+  </div>
+
+  <script>
+    // 🔹 Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8QPT_QlmgZu5RrK6CoZ4xR0nYkfL2mCY",
+      authDomain: "bus-rental-95efc.firebaseapp.com",
+      databaseURL: "https://bus-rental-95efc-default-rtdb.firebaseio.com",
+      projectId: "bus-rental-95efc",
+      storageBucket: "bus-rental-95efc.firebasestorage.app",
+      messagingSenderId: "619191416104",
+      appId: "1:619191416104:web:ef5ad5e94bba5319ab0c1d",
+      measurementId: "G-JFE1V76DL5"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Simulate logged-in user
+    const currentUserMobile = "9876543210";  
+
+    async function loadHistory() {
+      try {
+        let snapshot = await db.collection("booking")
+          .where("mobile", "==", currentUserMobile)
+          .orderBy("timestamp", "desc")
+          .get();
+
+        let rows = "";
+        if (snapshot.empty) {
+          rows = `<tr><td colspan="8">No bookings found</td></tr>`;
+        } else {
+          snapshot.forEach(doc => {
+            let b = doc.data();
+            let date = b.timestamp?.toDate().toLocaleDateString() || "N/A";
+            rows += `
+              <tr>
+                <td>${b.passengerID}</td>
+                <td>${b.name}</td>
+                <td>${b.source}</td>
+                <td>${b.destination}</td>
+                <td>${b.busType}</td>
+                <td>${b.seatNumber}</td>
+                <td>₹${b.price}</td>
+                <td>${date}</td>
+              </tr>
+            `;
+          });
+        }
+        document.getElementById("historyTable").innerHTML = rows;
+      } catch (err) {
+        console.error("Error loading history:", err);
+        document.getElementById("historyTable").innerHTML = `<tr><td colspan="8">Error loading history</td></tr>`;
+      }
+    }
+
+    loadHistory();
+  </script>
+</body>
+</html>

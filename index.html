@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bus Booking System</title>
+  <link rel="icon" type="jpeg" href="download.jpg">
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #1abc9c;
+      --accent: #3498db;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8f9fa;
+    }
+    
+    .navbar {
+      background: var(--primary) !important;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .navbar-brand {
+      font-weight: 700;
+      color: white !important;
+    }
+    
+    .nav-link {
+      color: rgba(255, 255, 255, 0.85) !important;
+      font-weight: 500;
+      transition: all 0.3s;
+      margin: 0 5px;
+    }
+    
+    .nav-link:hover {
+      color: white !important;
+      transform: translateY(-2px);
+    }
+    
+    .page {
+      display: none;
+      padding: 30px 0;
+      min-height: calc(100vh - 76px);
+    }
+    
+    .active {
+      display: block;
+    }
+    
+    .hero-section {
+      background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.8)), url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      padding: 80px 0;
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+    
+    .card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+      margin-bottom: 20px;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .service-card {
+      text-align: center;
+      padding: 30px 20px;
+    }
+    
+    .service-icon {
+      font-size: 2.5rem;
+      color: var(--secondary);
+      margin-bottom: 15px;
+    }
+    
+    .modal-content {
+      border-radius: 15px;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .modal-header {
+      background: var(--primary);
+      color: white;
+      border-radius: 15px 15px 0 0;
+    }
+    
+    .btn-close {
+      filter: invert(1);
+    }
+    
+    .form-control, .form-select {
+      border-radius: 8px;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      transition: all 0.3s;
+    }
+    
+    .form-control:focus, .form-select:focus {
+      box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.2);
+      border-color: var(--secondary);
+    }
+    
+    .btn-primary {
+      background-color: var(--secondary);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary:hover {
+      background-color: #16a085;
+      transform: translateY(-2px);
+    }
+    
+    .auth-switch {
+      color: var(--secondary);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    .auth-switch:hover {
+      text-decoration: underline;
+    }
+    
+    .feature-icon {
+      font-size: 3rem;
+      color: var(--secondary);
+      margin-bottom: 20px;
+    }
+    
+    .contact-info {
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .contact-icon {
+      font-size: 2rem;
+      color: var(--secondary);
+      margin-bottom: 15px;
+    }
+    
+    .footer {
+      background: var(--primary);
+      color: white;
+      padding: 20px 0;
+      margin-top: 40px;
+    }
+    
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast notifications -->
+  <div class="toast-container"></div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="bi bi-bus-front me-2"></i>BusBooking
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" onclick="showPage('home')">
+              <i class="bi bi-house me-1"></i> Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" onclick="showPage('services')">
+              <i class="bi bi-gear me-1"></i> Services
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" onclick="showPage('about')">
+              <i class="bi bi-info-circle me-1"></i> About Us
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" onclick="showPage('contact')">
+              <i class="bi bi-telephone me-1"></i> Contact
+            </a>
+          </li>
+        </ul>
+        <button id="authBtn" class="btn btn-outline-light" onclick="openModal('signUpModal')">
+          <i class="bi bi-person me-1"></i> Sign In/Up
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container mt-4">
+    <!-- Home Page -->
+    <div id="home" class="page active">
+      <div class="hero-section text-center">
+        <h1 class="display-4 fw-bold">Travel With Comfort & Safety</h1>
+        <p class="lead">Book your bus tickets easily and quickly with our platform</p>
+        <button class="btn btn-lg btn-primary mt-3" onclick="openModal('signUpModal')">
+          Get Started <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+      </div>
+
+      <div class="row mt-5">
+        <div class="col-md-4 mb-4">
+          <div class="card service-card h-100">
+            <i class="bi bi-geo-alt feature-icon"></i>
+            <h3>Multiple Routes</h3>
+            <p>Choose from hundreds of routes across the country</p>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card service-card h-100">
+            <i class="bi bi-credit-card feature-icon"></i>
+            <h3>Secure Payments</h3>
+            <p>Multiple payment options with complete security</p>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card service-card h-100">
+            <i class="bi bi-headset feature-icon"></i>
+            <h3>24/7 Support</h3>
+            <p>Our customer support team is always available</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services Page -->
+    <div id="services" class="page">
+      <div class="row">
+        <div class="col-12 text-center mb-5">
+          <h2 class="fw-bold">Our Services</h2>
+          <p class="text-muted">Everything you need for a comfortable journey</p>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h4 class="card-title">
+                <i class="bi bi-ticket-perforated text-primary me-2"></i>
+                Online Bus Ticket Booking
+              </h4>
+              <p class="card-text">Book tickets from the comfort of your home with just a few clicks.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h4 class="card-title">
+                <i class="bi bi-geo text-primary me-2"></i>
+                Multiple Routes & Bus Types
+              </h4>
+              <p class="card-text">Choose from various routes and different types of buses according to your preference.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h4 class="card-title">
+                <i class="bi bi-check-square text-primary me-2"></i>
+                Easy Seat Selection
+              </h4>
+              <p class="card-text">Select your preferred seats with our interactive seat map.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h4 class="card-title">
+                <i class="bi bi-shield-check text-primary me-2"></i>
+                Secure Payment System
+              </h4>
+              <p class="card-text">Multiple payment options with bank-level security for your transactions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <h2 class="fw-bold mb-4">About Us</h2>
+          <p class="lead">We are a trusted online bus ticket booking platform, making travel easier and affordable.</p>
+          <p>Founded in 2020, we've served over 500,000 customers with reliability and excellent service. Our mission is to make bus travel convenient, affordable and comfortable for everyone.</p>
+          <div class="d-flex mt-4">
+            <div class="me-4">
+              <h3>500K+</h3>
+              <p>Happy Customers</p>
+            </div>
+            <div class="me-4">
+              <h3>100+</h3>
+              <p>Routes</p>
+            </div>
+            <div>
+              <h3>24/7</h3>
+              <p>Support</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1350&q=80" class="img-fluid rounded" alt="About Us">
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact" class="page">
+      <div class="row">
+        <div class="col-12 text-center mb-5">
+          <h2 class="fw-bold">Contact Us</h2>
+          <p class="text-muted">We'd love to hear from you</p>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <div class="card contact-info h-100">
+            <i class="bi bi-envelope contact-icon"></i>
+            <h4>Email</h4>
+            <p>support@busbooking.com</p>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card contact-info h-100">
+            <i class="bi bi-telephone contact-icon"></i>
+            <h4>Phone</h4>
+            <p>+91 98765 43210</p>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card contact-info h-100">
+            <i class="bi bi-geo-alt contact-icon"></i>
+            <h4>Address</h4>
+            <p>Chennai, India</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row mt-5">
+        <div class="col-md-8 mx-auto">
+          <div class="card">
+            <div class="card-body">
+              <h4 class="card-title text-center mb-4">Send us a Message</h4>
+              <form id="contactForm">
+                <div class="mb-3">
+                  <input type="text" id="contactName" class="form-control" placeholder="Your Name" required>
+                </div>
+                <div class="mb-3">
+                  <input type="email" id="contactEmail" class="form-control" placeholder="Your Email" required>
+                </div>
+                <div class="mb-3">
+                  <textarea id="contactMessage" class="form-control" rows="4" placeholder="Your Message" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Send Message</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer mt-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>BusBooking</h5>
+          <p>Your trusted partner for comfortable and affordable bus travel.</p>
+        </div>
+        <div class="col-md-6 text-end">
+          <p>© 2023 BusBooking. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sign Up Modal -->
+  <div class="modal fade" id="signUpModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Account</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <input type="text" id="signUpUsername" class="form-control" placeholder="Username" required>
+            </div>
+            <div class="mb-3">
+              <input type="text" id="signUpName" class="form-control" placeholder="Full Name" required>
+            </div>
+            <div class="mb-3">
+              <input type="email" id="signUpEmail" class="form-control" placeholder="Email" required>
+            </div>
+            <div class="mb-3">
+              <input type="password" id="signUpPassword" class="form-control" placeholder="Password" required>
+            </div>
+            <div class="mb-3">
+              <select id="signUpRole" class="form-select" required>
+                <option value="">Select Role</option>
+                <option value="User">User</option>
+                <option value="Dealer">Dealer</option>
+              </select>
+            </div>
+            <button type="button" onclick="handleSignUp()" class="btn btn-primary w-100">
+              Sign Up
+            </button>
+            <div class="text-center mt-3">
+              <span class="auth-switch" onclick="switchModal('signUpModal','signInModal')">
+                Already have an account? Sign In
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign In Modal -->
+  <div class="modal fade" id="signInModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Sign In</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <input type="email" id="signInEmail" class="form-control" placeholder="Email" required>
+            </div>
+            <div class="mb-3">
+              <input type="password" id="signInPassword" class="form-control" placeholder="Password" required>
+            </div>
+            <div class="mb-3">
+              <select id="signInRole" class="form-select" required>
+                <option value="">Select Role</option>
+                <option value="User">User</option>
+                <option value="Dealer">Dealer</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <button type="button" onclick="handleSignIn()" class="btn btn-primary w-100">
+              Sign In
+            </button>
+            <div class="text-center mt-3">
+              <span class="auth-switch" onclick="switchModal('signInModal','signUpModal')">
+                Don't have an account? Sign Up
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, setDoc, doc, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8QPT_QlmgZu5RrK6CoZ4xR0nYkfL2mCY",
+      authDomain: "bus-rental-95efc.firebaseapp.com",
+      projectId: "bus-rental-95efc",
+      storageBucket: "bus-rental-95efc.firebasestorage.app",
+      messagingSenderId: "619191416104",
+      appId: "1:619191416104:web:ef5ad5e94bba5319ab0c1d",
+      measurementId: "G-JFE1V76DL5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ----------------- SIGN UP (Email unique across all roles) -----------------
+    async function handleSignUp() {
+      const username = document.getElementById("signUpUsername").value.trim();
+      const name = document.getElementById("signUpName").value.trim();
+      const email = document.getElementById("signUpEmail").value.trim();
+      const password = document.getElementById("signUpPassword").value.trim();
+      const role = document.getElementById("signUpRole").value;
+
+      if (!username || !name || !email || !password || !role) {
+        showToast("⚠ Please fill all fields!", "warning");
+        return;
+      }
+
+      try {
+        const roles = ["users", "dealers", "admins"];
+        
+        // ✅ Check all collections for duplicate email
+        for (let collectionName of roles) {
+          const q = query(collection(db, collectionName), where("email", "==", email));
+          const querySnapshot = await getDocs(q);
+
+          if (!querySnapshot.empty) {
+            showToast("⚠ This email is already registered! Please use another one.", "warning");
+            return; // stop signup
+          }
+        }
+
+        // Create account in the correct collection
+        const collectionName = role.toLowerCase() + "s";
+        const newDoc = doc(collection(db, collectionName));
+        await setDoc(newDoc, {
+          username,
+          name,
+          email,
+          password, // ⚠ In real apps, hash this!
+          role,
+          createdAt: new Date()
+        });
+
+        showToast(`✅ ${role} account created successfully!`, "success");
+        switchModal("signUpModal", "signInModal");
+
+      } catch (error) {
+        console.error("SignUp error:", error);
+        showToast("❌ Error: " + error.message, "danger");
+      }
+    }
+
+    // ----------------- SIGN IN -----------------
+    async function handleSignIn() {
+      const role = document.getElementById("signInRole").value;
+      const email = document.getElementById("signInEmail").value.trim();
+      const password = document.getElementById("signInPassword").value.trim();
+
+      if (!role || !email || !password) {
+        showToast("⚠ Please fill all fields!", "warning");
+        return;
+      }
+
+      try {
+        const collectionName = role.toLowerCase() + "s";
+        const q = query(collection(db, collectionName), 
+                        where("email", "==", email),
+                        where("password", "==", password));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+          showToast("❌ Invalid credentials or role mismatch.", "danger");
+          return;
+        }
+
+        const userData = querySnapshot.docs[0].data();
+
+        // Save user info to localStorage
+        localStorage.setItem("userName", userData.name);
+        localStorage.setItem("userEmail", userData.email);
+        localStorage.setItem("userRole", userData.role);
+
+        showToast(`✅ Welcome ${userData.name}!`, "success");
+
+        // Redirect by role
+        if (role === "Admin") window.location.href = "admin.html";
+        else if (role === "Dealer") window.location.href = "dealer.html";
+        else window.location.href = "user.html";
+
+      } catch (error) {
+        console.error("SignIn error:", error);
+        showToast("❌ Error: " + error.message, "danger");
+      }
+    }
+
+    // ----------------- CONTACT FORM SUBMISSION -----------------
+    async function handleContactForm(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("contactEmail").value.trim();
+      const message = document.getElementById("contactMessage").value.trim();
+
+      if (!name || !email || !message) {
+        showToast("⚠ Please fill all fields!", "warning");
+        return;
+      }
+
+      try {
+        // Store in feedback collection
+        await addDoc(collection(db, "feedback"), {
+          name,
+          email,
+          message,
+          timestamp: new Date(),
+          status: "new"
+        });
+
+        showToast("✅ Thank you for your message! We'll get back to you soon.", "success");
+        
+        // Reset form
+        document.getElementById("contactForm").reset();
+        
+      } catch (error) {
+        console.error("Contact form error:", error);
+        showToast("❌ Error submitting your message. Please try again.", "danger");
+      }
+    }
+
+    // ----------------- MODAL HELPERS -----------------
+    function openModal(id) {
+      const modal = new bootstrap.Modal(document.getElementById(id));
+      modal.show();
+    }
+
+    function closeModal(id) {
+      const modal = bootstrap.Modal.getInstance(document.getElementById(id));
+      if (modal) modal.hide();
+    }
+
+    function switchModal(from, to) {
+      closeModal(from);
+      openModal(to);
+    }
+
+    // ----------------- TOAST NOTIFICATIONS -----------------
+    function showToast(message, type = "info") {
+      const toastContainer = document.querySelector(".toast-container");
+      const toastId = "toast-" + Date.now();
+      
+      const toast = document.createElement("div");
+      toast.className = `toast align-items-center text-white bg-${type} border-0`;
+      toast.id = toastId;
+      toast.setAttribute("role", "alert");
+      toast.setAttribute("aria-live", "assertive");
+      toast.setAttribute("aria-atomic", "true");
+      
+      toast.innerHTML = `
+        <div class="d-flex">
+          <div class="toast-body">
+            ${message}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      `;
+      
+      toastContainer.appendChild(toast);
+      
+      const bsToast = new bootstrap.Toast(toast, {
+        autohide: true,
+        delay: 5000
+      });
+      
+      bsToast.show();
+      
+      // Remove toast from DOM after it's hidden
+      toast.addEventListener("hidden.bs.toast", () => {
+        toast.remove();
+      });
+    }
+
+    // ----------------- PAGE NAVIGATION -----------------
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+      
+      // Close any open modals when navigating
+      document.querySelectorAll('.modal').forEach(modal => {
+        const bsModal = bootstrap.Modal.getInstance(modal);
+        if (bsModal) bsModal.hide();
+      });
+    }
+
+    // ----------------- INITIALIZE -----------------
+    function init() {
+      // Add event listener to contact form
+      document.getElementById("contactForm").addEventListener("submit", handleContactForm);
+    }
+
+    // Expose functions to global scope
+    window.handleSignUp = handleSignUp;
+    window.handleSignIn = handleSignIn;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.switchModal = switchModal;
+    window.showPage = showPage;
+
+    // Initialize when DOM is loaded
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
